@@ -130,3 +130,5 @@ Original author: Do Minh Chinh.
 ## Separate leaderboard backend
 
 The independent [leaderboard backend](leaderboard/README.md) adds Redis sorted sets, password authentication, score history, live SSE updates and period reports. It runs on port 8090 independently of chat.
+
+**Last Updated:** 2026-12-18
