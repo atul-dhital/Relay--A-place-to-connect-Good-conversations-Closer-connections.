@@ -1,0 +1,32 @@
+name: Chat and leaderboard isolated verification
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      redis:
+        image: redis:7.4-alpine
+        ports: ['6379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: mvn --batch-mode --no-transfer-progress verify
+      - run: node --test src/test/js/main.test.cjs
+      - name: Verify leaderboard against disposable Redis
+        working-directory: leaderboard
+        run: mvn --batch-mode --no-transfer-progress -Dredis.test.host=localhost -Dredis.test.port=6379 verify
